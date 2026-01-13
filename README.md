@@ -1,5 +1,6 @@
-# Vibe — Microblogging Demo
+# Microblogging Demo
 
+Almost all of this code was created using the Raptor-mini model in GitHub Copilot. There are major issues, but this is a good starting point for the comparison.
 Simple microblogging web app (class project/demo) that lets users register, login, post short updates, like posts, and reply (one-level replies).
 
 ## Features ✅
@@ -50,19 +51,6 @@ Prereqs: Node.js (18+ recommended) and npm. For running the server you need Mong
 - `npm run coverage` — collect coverage
 - `npm run logs:export` — export logs to Markdown (reads `MicrobloggingApp/logs/app.log`)
 - `npm run seed` — populate demo users/posts
-
-## Pushing to GitHub
-1. Create a repository on GitHub.
-2. Push your current folder:
-
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git remote add origin git@github.com:<your-user>/<repo>.git
-   git branch -M main
-   git push -u origin main
-
-Consider enabling GitHub Actions (CI) to run tests on push — this repo includes a workflow file `./github/workflows/ci.yml`.
 
 ## Notes & Next steps
 - Production hardening needed (persistent session store, helmet, rate limiting, input sanitization)
