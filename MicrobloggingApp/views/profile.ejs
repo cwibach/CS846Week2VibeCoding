@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title><%= user.username %> - Profile</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  <div class="container">
+    <div class="card">
+      <h1>Profile: <%= user.username %></h1>
+    </div>
+
+    <div class="card">
+      <h2>Posts</h2>
+      <% posts.forEach(function(p){ %>
+        <div class="post">
+          <div><%= p.content %></div>
+          <div class="meta"><%= p.createdAt ? (typeof p.createdAt.toISOString === 'function' ? p.createdAt.toISOString() : new Date(p.createdAt).toISOString()) : '' %></div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <% if (page > 1) { %>
+        <a href="/user/<%= user.username %>?page=<%= page - 1 %>&limit=<%= limit %>">Previous</a>
+      <% } %>
+      <a href="/user/<%= user.username %>?page=<%= page + 1 %>&limit=<%= limit %>">Next</a>
+    </div>
+
+    <%- include('partials/footer') %>
+  </div>
+</body>
+</html>

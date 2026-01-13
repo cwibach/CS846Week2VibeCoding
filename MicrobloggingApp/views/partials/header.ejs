@@ -1,0 +1,13 @@
+<div class="header container">
+  <div class="brand">Malice</div>
+  <div class="nav">
+    <a href="/feed">Feed</a>
+    <a href="/">Home</a>
+    <% if (!currentUser) { %>
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+    <% } else { %>
+      <span style="margin-left:8px;color:var(--muted)">Signed in as <strong><%= currentUser.username %></strong></span>
+    <% } %>
+  </div>
+</div>

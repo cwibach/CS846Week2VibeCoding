@@ -1,0 +1,18 @@
+# Node
+node_modules/
+npm-debug.log*
+.env
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+MicrobloggingApp/logs/
+logs/
+*.log
+
+# Coverage
+coverage/
+
+# Misc
+*.local

@@ -1,0 +1,50 @@
+User: Don't start coding yet, define requirements for a microblogging web application that follows the following features and constraints
+
+GitHub Copilot: Here are the defined requirements for the microblogging web application based on the provided features and constraints:
+
+### Requirements for Microblogging Web Application
+
+#### Functional Requirements
+1. **User Profile Management**
+   - Users must be able to create a personal profile.
+   - Users must be able to log in to their profile.
+   - Users must be able to view their own profile and the posts associated with it.
+
+2. **Post Management**
+   - Users must be able to post short text updates with a defined character limit.
+   - Users must be able to view a chronological feed of posts from all users.
+   - Users must be able to like posts made by other users.
+   - Users must be able to reply to posts, with replies being one level deep (i.e., replies to replies are not allowed).
+
+3. **Feed Management**
+   - The application must display a global feed that includes posts from all users without any follower graph.
+
+#### Non-Functional Requirements
+1. **Performance**
+   - The application should handle a high number of concurrent users and posts efficiently.
+   - The response time for loading the feed and user profiles should be minimal.
+
+2. **Scalability**
+   - The application should be designed to scale horizontally to accommodate an increasing number of users and posts.
+
+3. **Security**
+   - User data must be securely stored and managed.
+   - Authentication should be implemented to protect user profiles.
+
+4. **Logging and Monitoring**
+   - The application should log user activities and errors for monitoring and debugging purposes.
+   - Logs should be exportable in both JSON and markdown formats.
+
+#### Constraints
+1. **Feature Limitations**
+   - The application must not include private messaging functionality.
+   - Users must not be able to retweet or repost content.
+   - The application must not implement a follower graph; it should only provide a global feed.
+
+### Deliverables
+- Source code implementing the above features and requirements.
+- Unit tests to ensure the functionality of the application.
+- Logs exported in both JSON and markdown formats.
+- A GitHub repository containing the code and documentation.
+
+This structured approach will guide the development of the microblogging application while adhering to the specified features and constraints. If you need further assistance or want to proceed with coding, let me know!

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Feed</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script defer src="/static/js/form.js"></script>
+</head>
+<body>
+  <%- include('partials/header') %>
+  <div class="container">
+    <div class="card">
+      <h2>Global Feed</h2>
+      <% if (currentUser) { %>
+        <form action="/post" method="POST">
+          <textarea name="content" placeholder="What's on your mind?" required></textarea>
+          <div class="form-row" style="margin-top:8px">
+            <div id="charCount" class="meta">0/280</div>
+            <button type="submit">Post</button>
+          </div>
+        </form>
+        <form action="/logout" method="POST" style="margin-top:8px">
+          <button type="submit">Logout (<%= currentUser.username %>)</button>
+        </form>
+      <% } else { %>
+        <p><a href="/login">Login</a> or <a href="/register">Register</a> to post.</p>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <% posts.forEach(function(p){ %>
+        <div class="post" id="post-<%= p._id %>">
+          <div><strong><a href="/user/<%= p.user.username %>"><%= p.user.username %></a></strong></div>
+          <div><%= p.content %></div>
+          <div class="meta"><%= p.createdAt ? (typeof p.createdAt.toISOString === 'function' ? p.createdAt.toISOString() : new Date(p.createdAt).toISOString()) : '' %> • <%= p.likesCount || 0 %> likes</div>
+
+          <% if (currentUser) { %>
+            <form action="/posts/<%= p._id %>/like" method="POST" style="display:inline; margin-top:8px">
+              <button type="submit">Like</button>
+            </form>
+          <% } %>
+
+          <!-- Replies -->
+          <div style="margin-top:10px">
+            <% if (p.replies && p.replies.length) { %>
+              <div><strong>Replies</strong></div>
+              <% p.replies.forEach(function(r){ %>
+                <div style="margin-left:12px;padding:6px 0;border-top:1px solid #f1f5f9">
+                  <div><strong><%= r.user.username %></strong> <span class="meta"><%= r.createdAt ? (typeof r.createdAt.toISOString === 'function' ? r.createdAt.toISOString() : new Date(r.createdAt).toISOString()) : '' %></span></div>
+                  <div><%= r.content %></div>
+                </div>
+              <% }) %>
+            <% } %>
+
+            <% if (currentUser) { %>
+              <form action="/posts/<%= p._id %>/reply" method="POST" style="margin-top:8px">
+                <input type="text" name="content" placeholder="Write a reply" required style="width:70%" />
+                <button type="submit">Reply</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <% if (page > 1) { %>
+        <a href="/feed?page=<%= page - 1 %>&limit=<%= limit %>">Previous</a>
+      <% } %>
+      <a href="/feed?page=<%= page + 1 %>&limit=<%= limit %>">Next</a>
+    </div>
+
+    <%- include('partials/footer') %>
+  </div>
+</body>
+</html>

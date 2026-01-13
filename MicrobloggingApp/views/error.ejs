@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Error</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  <div class="container">
+    <div class="card">
+      <h1>Error</h1>
+      <p class="flash error"><%= message %></p>
+      <p><a href="<%= backUrl || '/' %>">Go back</a></p>
+    </div>
+  </div>
+  <%- include('partials/footer') %>
+</body>
+</html>

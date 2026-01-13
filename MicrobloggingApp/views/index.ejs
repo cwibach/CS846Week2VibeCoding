@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microblogging App</title>
+</head>
+<body>
+    <h1>Register</h1>
+    <form action="/register" method="POST">
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Register</button>
+    </form>
+
+    <h1>Create Post</h1>
+    <form action="/post" method="POST">
+        <textarea name="content" placeholder="What's on your mind?" required></textarea>
+        <input type="hidden" name="userId" value="1"> <!-- Placeholder for user ID -->
+        <button type="submit">Post</button>
+    </form>
+</body>
+</html>
