@@ -37,4 +37,14 @@ const replySchema = new mongoose.Schema({
 
 const Reply = mongoose.model('Reply', replySchema);
 
-module.exports = { User, Post, Reply }; 
+// Log Schema (DB-backed logs)
+const logSchema = new mongoose.Schema({
+    log_category: { type: String, required: true, index: true },
+    severity: { type: String, required: true, enum: ['info', 'warning', 'error'], index: true },
+    details: { type: mongoose.Schema.Types.Mixed, default: {} },
+    createdAt: { type: Date, default: Date.now, index: true }
+});
+
+const Log = mongoose.model('Log', logSchema);
+
+module.exports = { User, Post, Reply, Log }; 

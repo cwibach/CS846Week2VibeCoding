@@ -2,7 +2,7 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 const path = require('path');
-const { User, Post, Reply } = require('./models');
+const { User, Post, Reply, Log } = require('./models');
 const bcrypt = require('bcryptjs');
 const session = require('express-session');
 
@@ -96,17 +96,51 @@ app.post('/register', async (req, res) => {
 app.post('/login', async (req, res) => {
     try {
         const { username, password } = req.body;
-        if (!username || !password) return res.status(400).json({ error: 'username and password required' });
+        if (!username || !password) {
+            await Log.create({
+                log_category: 'login',
+                severity: 'warning',
+                details: { username, result: 'missing_credentials' }
+            });
+            return res.status(400).json({ error: 'username and password required' });
+        }
+
         const user = await User.findOne({ username });
-        if (!user) return res.status(401).json({ error: 'invalid credentials' });
+        if (!user) {
+            await Log.create({
+                log_category: 'login',
+                severity: 'warning',
+                details: { username, result: 'invalid_username', success: false }
+            });
+            return res.status(401).json({ error: 'invalid credentials' });
+        }
+
         const ok = await bcrypt.compare(password, user.password);
-        if (!ok) return res.status(401).json({ error: 'invalid credentials' });
+        if (!ok) {
+            await Log.create({
+                log_category: 'login',
+                severity: 'warning',
+                details: { username, userId: user._id.toString(), result: 'invalid_password', success: false }
+            });
+            return res.status(401).json({ error: 'invalid credentials' });
+        }
+
         req.session.userId = user._id;
-        logger.info('user_logged_in', { userId: user._id.toString() });
+        await Log.create({
+            log_category: 'login',
+            severity: 'info',
+            details: { username, userId: user._id.toString(), result: 'success', success: true }
+        });
+
         // If submitted via form, redirect
         if (req.is('application/x-www-form-urlencoded')) return res.redirect('/feed');
         res.json({ message: 'Logged in', userId: user._id });
     } catch (err) {
+        await Log.create({
+            log_category: 'login',
+            severity: 'error',
+            details: { username: req.body && req.body.username, error: err.message, stack: err.stack, result: 'exception' }
+        });
         logger.error('login_error', { error: err.message, stack: err.stack });
         res.status(500).json({ error: 'internal server error' });
     }
