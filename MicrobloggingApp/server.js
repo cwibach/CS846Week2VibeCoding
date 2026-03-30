@@ -2,7 +2,7 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 const path = require('path');
-const { User, Post, Reply } = require('./models');
+const { User, Post, Reply, Log } = require('./models');
 const bcrypt = require('bcryptjs');
 const session = require('express-session');
 
@@ -21,6 +21,26 @@ app.use((req, res, next) => {
     res.locals.currentUser = req.currentUser;
     next();
 });
+
+// Authorization log storage helper
+const sanitizeForLog = value => {
+    if (typeof value !== 'string') return '';
+    return value.trim().replace(/[^a-zA-Z0-9@._\- ]+/g, '');
+};
+
+const recordLoginLog = async ({ log_category, severity, info }) => {
+    try {
+        const entry = new Log({
+            log_category: sanitizeForLog(log_category),
+            severity: ['info', 'warning', 'error'].includes(severity) ? severity : 'info',
+            info,
+        });
+        await entry.save();
+    } catch (err) {
+        // keep app flow alive; fallback to existing logger for debug
+        console.error('failed to persist login log', err);
+    }
+};
 
 // Logging
 const logger = require('./logger');
@@ -94,19 +114,57 @@ app.post('/register', async (req, res) => {
 
 // Login
 app.post('/login', async (req, res) => {
+    const rawUsername = req.body.username;
+    const username = sanitizeForLog(rawUsername);
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+    const clientInfo = { username, ip: req.ip, userAgent: req.get('User-Agent') || 'unknown' };
+
+    if (!username || !password) {
+        await recordLoginLog({
+            log_category: 'login_attempt',
+            severity: 'warning',
+            info: { ...clientInfo, result: 'username and password required' }
+        });
+        return res.status(400).json({ error: 'username and password required' });
+    }
+
     try {
-        const { username, password } = req.body;
-        if (!username || !password) return res.status(400).json({ error: 'username and password required' });
         const user = await User.findOne({ username });
-        if (!user) return res.status(401).json({ error: 'invalid credentials' });
+        if (!user) {
+            await recordLoginLog({
+                log_category: 'login_attempt',
+                severity: 'warning',
+                info: { ...clientInfo, result: 'invalid credentials' }
+            });
+            return res.status(401).json({ error: 'invalid credentials' });
+        }
+
         const ok = await bcrypt.compare(password, user.password);
-        if (!ok) return res.status(401).json({ error: 'invalid credentials' });
+        if (!ok) {
+            await recordLoginLog({
+                log_category: 'login_attempt',
+                severity: 'warning',
+                info: { ...clientInfo, userId: user._id.toString(), result: 'invalid credentials' }
+            });
+            return res.status(401).json({ error: 'invalid credentials' });
+        }
+
         req.session.userId = user._id;
-        logger.info('user_logged_in', { userId: user._id.toString() });
+        await recordLoginLog({
+            log_category: 'login_attempt',
+            severity: 'info',
+            info: { ...clientInfo, userId: user._id.toString(), result: 'success' }
+        });
+
         // If submitted via form, redirect
         if (req.is('application/x-www-form-urlencoded')) return res.redirect('/feed');
         res.json({ message: 'Logged in', userId: user._id });
     } catch (err) {
+        await recordLoginLog({
+            log_category: 'login_attempt',
+            severity: 'error',
+            info: { ...clientInfo, result: 'internal server error', error: sanitizeForLog(err.message || 'unknown') }
+        });
         logger.error('login_error', { error: err.message, stack: err.stack });
         res.status(500).json({ error: 'internal server error' });
     }

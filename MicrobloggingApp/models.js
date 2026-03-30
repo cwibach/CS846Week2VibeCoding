@@ -37,4 +37,14 @@ const replySchema = new mongoose.Schema({
 
 const Reply = mongoose.model('Reply', replySchema);
 
-module.exports = { User, Post, Reply }; 
+// Log schema for structured login and other events
+const logSchema = new mongoose.Schema({
+    log_category: { type: String, required: true, index: true },
+    severity: { type: String, enum: ['info', 'warning', 'error'], required: true, index: true },
+    info: { type: mongoose.Schema.Types.Mixed, required: true },
+    createdAt: { type: Date, default: Date.now, index: true }
+});
+
+const Log = mongoose.model('Log', logSchema);
+
+module.exports = { User, Post, Reply, Log }; 
